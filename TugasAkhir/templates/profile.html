@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profile</title>
+<link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}" />
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="user-account">
+          <div class="user-profile">
+            {% if user.profile.image %}
+              <img src="{{ user.profile.image.url }}" alt="Profile Image">
+            {% else %}
+              <img src="{% static 'images/user1.png' %}" alt="Profile Image">
+            {% endif %}
+            <div class="user-detail">
+              <h3>{{ user.username }}</h3>
+              {% if user.is_superuser %}
+                Admin
+              {% else %}
+                Student
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <ul class="sidebar-links">
+        <h4><span>Main Menu</span><div class="menu-separator"></div></h4>
+        <li><a href="{% url 'TugasAkhirApp:dashboard' %}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a></li>
+        <li><a href="{% url 'TugasAkhirApp:dataset' %}"><span class="material-symbols-outlined">upload_file</span>Import Data</a></li>
+        <li><a href="{% url 'TugasAkhirApp:preprocessing' %}"><span class="material-symbols-outlined">manufacturing</span>Preprocessing</a></li>
+        <li><a href="{% url 'TugasAkhirApp:apriori' %}" class="active"><span class="material-symbols-outlined">monitoring</span>Proses Apriori </a></li>
+        <li><a href="{% url 'TugasAkhirApp:hasil_apriori' %}" class="active"><span class="material-symbols-outlined">library_add_check</span>Hasil Apriori</a></li>
+        <h4><span>Account</span><div class="menu-separator"></div></h4>
+        <li><a href="{% url 'TugasAkhirApp:profile' %}"><span class="material-symbols-outlined">account_circle</span>Profile</a></li>
+        <li><a href="{% url 'logout' %}"><span class="material-symbols-outlined">logout</span>Logout</a></li>
+        </ul>
+      </aside>
+<div class="dash-content">
+    <div class="overview">
+      <div class="title">
+       <h2>Edit Profile</h2>
+      </div>
+
+      <div class="dashboard-layout">
+        <!-- Statistik -->
+        <div class="box box1">
+          <div class="container mt-5">
+            {% if user.profile.image %}
+              <img src="{{ user.profile.image.url }}" alt="Profile Picture" class="profile-image1">
+            {% else %}
+              <img src="{% static 'images/user1.png' %}" alt="Profile Picture" class="profile-image1">
+            {% endif %}
+      <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+        <div class="form-group">
+          <input type="file" name="image" id="id_image" class="form-control-file">
+        </div>
+        <div class="form-group">
+          <label for="username">Username</label>
+          {{ u_form.username }}
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          {{ u_form.email }}
+        </div>
+          <button type="submit" class="btn btn-primary mt-3">Change Profile</button>
+      </form>
+      </div>
+    </div>
+
+</body>
+</html>

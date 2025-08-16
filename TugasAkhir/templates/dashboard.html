@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <!-- Sidebar -->
+    <div class="user-account">
+      <div class="user-profile">
+        {% if user.profile.image %}
+          <img src="{{ user.profile.image.url }}" alt="Profile Image">
+        {% else %}
+          <img src="{% static 'images/user1.png' %}" alt="Profile Image">
+        {% endif %}
+        <div class="user-detail">
+          <h3>{{ user.username }}</h3>
+          {% if user.is_superuser %}
+            Admin
+          {% else %}
+            Student
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <ul class="sidebar-links">
+      <h4><span>Main Menu</span><div class="menu-separator"></div></h4>
+      <li><a href="{% url 'TugasAkhirApp:dashboard' %}" class="active"><span class="material-symbols-outlined">dashboard</span>Dashboard</a></li>
+      <li><a href="{% url 'TugasAkhirApp:dataset' %}"><span class="material-symbols-outlined">upload_file</span>Import Data</a></li>
+      <li><a href="{% url 'TugasAkhirApp:preprocessing' %}"><span class="material-symbols-outlined">manufacturing</span>Preprocessing</a></li>
+      <li><a href="{% url 'TugasAkhirApp:apriori' %}"><span class="material-symbols-outlined">monitoring</span>Proses Apriori</a></li>
+      <li><a href="{% url 'TugasAkhirApp:hasil_apriori' %}"><span class="material-symbols-outlined">library_add_check</span>Hasil Apriori</a></li>
+      <h4><span>Account</span><div class="menu-separator"></div></h4>
+      <li><a href="{% url 'TugasAkhirApp:profile' %}"><span class="material-symbols-outlined">account_circle</span>Profile</a></li>
+      <li><a href="{% url 'logout' %}"><span class="material-symbols-outlined">logout</span>Logout</a></li>
+    </ul>
+  </aside>
+
+  <div class="dash-content">
+    <div class="overview">
+      <div class="title">
+        <span class="text">Halo, {{ user.username }}</span>
+      </div>
+
+      <div class="dashboard-layout">
+        <!-- Statistik -->
+        <div class="box box1">
+          <div class="kotak">
+            <span class="material-symbols-outlined">sync_alt</span>
+            <h3>Association Rules</h3>
+            <p>{{ total_rules }}</p>
+          </div>
+          <div class="kotak">
+            <span class="material-symbols-outlined">query_stats</span>
+            <h3>Total Proses Apriori</h3>
+            <p>{{ total_processes }}</p>
+          </div>
+          <div class="kotak">
+            <span class="material-symbols-outlined">receipt_long</span>
+            <h3>Total Transaksi</h3>
+            <p>{{ total_transaksi }}</p>
+          </div>
+        </div>
+  <div class="box box2">
+         <h1>Implementasi Algortima Apriori Untuk Menentukan Pola Layanan Perbaikan Pada Bengkel Karya Motor</h1>
+         <h2>Vincent Gunawan</h2>
+         <h3>2111500225</h3>
+        </div>
+</body>
+</html>

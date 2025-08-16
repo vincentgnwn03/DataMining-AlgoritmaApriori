@@ -1,0 +1,236 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hasil Apriori</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/hasil.css' %}" />
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+            }
+            aside.sidebar,
+            .btn.btn-secondary,
+            .print-info {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="user-account">
+            <div class="user-profile">
+                {% if user.profile.image %}
+                    <img src="{{ user.profile.image.url }}" alt="Profile Image">
+                {% else %}
+                    <img src="{% static 'images/user1.png' %}" alt="Profile Image">
+                {% endif %}
+                <div class="user-detail">
+                    <h3>{{ user.username }}</h3>
+                    {% if user.is_superuser %}Admin{% else %}Student{% endif %}
+                </div>
+            </div>
+        </div>
+        <ul class="sidebar-links">
+            <h4><span>Main Menu</span><div class="menu-separator"></div></h4>
+            <li><a href="{% url 'TugasAkhirApp:dashboard' %}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a></li>
+            <li><a href="{% url 'TugasAkhirApp:dataset' %}"><span class="material-symbols-outlined">upload_file</span>Import Data</a></li>
+            <li><a href="{% url 'TugasAkhirApp:preprocessing' %}"><span class="material-symbols-outlined">manufacturing</span>Preprocessing</a></li>
+            <li><a href="{% url 'TugasAkhirApp:apriori' %}"><span class="material-symbols-outlined">monitoring</span>Proses Apriori</a></li>
+            <li><a href="{% url 'TugasAkhirApp:hasil_apriori' %}" class="active"><span class="material-symbols-outlined">library_add_check</span>Hasil Apriori</a></li>
+            <h4><span>Account</span><div class="menu-separator"></div></h4>
+            <li><a href="{% url 'TugasAkhirApp:profile' %}"><span class="material-symbols-outlined">account_circle</span>Profile</a></li>
+            <li><a href="{% url 'logout' %}"><span class="material-symbols-outlined">logout</span>Logout</a></li>
+        </ul>
+    </aside>
+
+    <div id="content">
+        <div class="card">
+            <h2 class="card-title">Hasil Apriori</h2>
+
+            {% if view_mode %}
+                <div class="print-info">
+                    <a href="{% url 'TugasAkhirApp:hasil_apriori' %}" class="btn btn-secondary">Kembali ke daftar hasil</a>
+                </div>
+                <div id="print-area">
+                    <div class="card">
+                        {% for level in combined_levels %}
+                            <h4>{{ level.type }} Itemset {{ level.level }}</h4>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Itemset</th>
+                                        <th>Count</th>
+                                        <th>Support</th>
+                                        {% if level.type == 'Candidate' %}<th>Valid</th>{% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in level.data %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ item.itemset|join:", " }}</td>
+                                        <td>{{ item.count }}</td>
+                                        <td>{{ item.support|floatformat:3 }}%</td>
+                                        {% if level.type == 'Candidate' %}
+                                        <td>{% if item.valid %}<span style="color: green;">✓ Lolos</span>{% else %}<span style="color: red;">✗ Tidak Lolos</span>{% endif %}</td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endfor %}
+                    </div>
+
+                    <div class="card">
+                        <h4>Confidence Rules</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>X ⇒ Y</th>
+                                    <th>Support X∪Y</th>
+                                    <th>Support X</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rule in confidence_rules %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ rule.antecedent|join:", " }} ⇒ {{ rule.consequent|join:", " }}</td>
+                                    <td>{{ rule.support_union|floatformat:3 }}</td>
+                                    <td>{{ rule.support_antecedent|floatformat:3 }}</td>
+                                    <td>{{ rule.confidence|floatformat:3 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <h4>Association Rules</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>X ⇒ Y</th>
+                                    <th>Support</th>
+                                    <th>Confidence</th>
+                                    <th>Lift</th>
+                                    <th>Korelasi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rule in association_rules %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ rule.antecedent|join:", " }} ⇒ {{ rule.consequent|join:", " }}</td>
+                                    <td>{{ rule.support|floatformat:3 }}</td>
+                                    <td>{{ rule.confidence|floatformat:3 }}</td>
+                                    <td>{{ rule.lift|floatformat:3 }}</td>
+                                    <td>{{ rule.korelasi_rule }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+    <h2 class="card-title">Hasil Analisa</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Aturan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rule in association_rules %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ rule.analisa }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2" style="text-align: center;">Belum ada aturan asosiasi.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+            {% else %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Min Support</th>
+                                <th>Min Confidence</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for process in processes %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ process.start_date |date:"Y-m-d" }}</td>
+                                <td>{{ process.end_date |date:"Y-m-d" }}</td>
+                                <td>{{ process.min_support|floatformat:2 }}</td>
+                                <td>{{ process.min_confidence|floatformat:2 }}</td>
+                                <td class="action-buttons">
+                                    <a href="{% url 'TugasAkhirApp:detail_hasil_apriori' process.id %}" class="icon-btn view" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'TugasAkhirApp:detail_hasil_apriori' process.id %}?print=true" class="icon-btn print" title="Print Hasil">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    <a href="{% url 'TugasAkhirApp:hapus_proses' process.id %}" class="icon-btn delete" title="Hapus Proses"
+                                    onclick="return confirm('Apakah Anda yakin ingin menghapus proses ini?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Belum ada proses Apriori.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if auto_print %}
+    <script>
+        window.addEventListener('load', function () {
+            window.print();
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Import Data</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+<link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/importdata.css' %}" />
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="user-account">
+            <div class="user-profile">
+                {% if user.profile.image %}
+                    <img src="{{ user.profile.image.url }}" alt="Profile Image">
+                {% else %}
+                    <img src="{% static 'images/user1.png' %}" alt="Profile Image">
+                {% endif %}
+            <div class="user-detail">
+                <h3>{{ user.username }}</h3>
+                {% if user.is_superuser %}
+                    Admin
+                {% else %}
+                    Student
+                {% endif %}
+            </div>
+        </div>
+        </div>
+        <ul class="sidebar-links">
+            <h4><span>Main Menu</span><div class="menu-separator"></div></h4>
+            <li><a href="{% url 'TugasAkhirApp:dashboard' %}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a></li>
+            <li><a href="{% url 'TugasAkhirApp:dataset' %}"><span class="material-symbols-outlined">upload_file</span>Import Data</a></li>
+            <li><a href="{% url 'TugasAkhirApp:preprocessing' %}"><span class="material-symbols-outlined">manufacturing</span>Preprocessing</a></li>
+            <li><a href="{% url 'TugasAkhirApp:apriori' %}" class="active"><span class="material-symbols-outlined">monitoring</span>Proses Apriori</a></li>
+            <li><a href="{% url 'TugasAkhirApp:hasil_apriori' %}" class="active"><span class="material-symbols-outlined">library_add_check</span>Hasil Apriori</a></li>
+            <h4><span>Account</span><div class="menu-separator"></div></h4>
+            <li><a href="{% url 'TugasAkhirApp:profile' %}"><span class="material-symbols-outlined">account_circle</span>Profile</a></li>
+            <li><a href="{% url 'logout' %}"><span class="material-symbols-outlined">logout</span>Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="dash-content">
+        <div class="overview">
+            <div class="title">
+                <span class="text">Import Dataset</span>
+            </div>
+        <div class="boxes">
+            <div class="box box1">
+                <form id="uploadForm" method="POST" enctype="multipart/form-data" action="{% url 'TugasAkhirApp:dataset' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="file" id="fileInput" name="dataset_file" style="display: none;" accept=".csv, .xls, .xlsx" required>
+                    
+                    <button type="button" class="btn btn-success" onclick="document.getElementById('fileInput').click();">
+                        <i class="fa fa-upload"></i> Import Data
+                    </button>
+
+                    <button type="submit" name="delete_data" value="1" class="btn btn-primary" onclick="prepareForDelete();">
+                        <i class="fa fa-trash"></i> Hapus Data
+                    </button>
+                </div>
+            </form>
+                <!-- Error Message -->
+                {% if error %}
+                <div class="alert alert-danger mt-3">
+                {{ error }}
+                </div>
+                {% endif %}
+    <!-- Dataset Table -->
+            {% if df %}
+                <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+                        <!-- Menampilkan nama kolom -->
+                        {% for col in columns %}
+                            <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in df %}
+                        <tr>
+                            {% for item in row %}
+                            <td>{{ item }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <!-- Pagination Controls -->
+                {% if df.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mt-3">
+                    {% if df.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page=1">&laquo;</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ df.previous_page_number }}">Sebelumnya</a></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ df.number }}</span></li>
+                    {% if df.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ df.next_page_number }}">Berikutnya</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ df.paginator.num_pages }}">&raquo;</a></li>
+                    {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+            {% endif %}
+        </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Jika file dipilih, otomatis submit
+    document.getElementById("fileInput").addEventListener("change", function () {
+        if (this.files.length > 0) {
+            document.getElementById("uploadForm").submit();
+        }
+    });
+
+    // Fungsi agar delete tidak diblok oleh input required
+    function prepareForDelete() {
+        document.getElementById('fileInput').removeAttribute('required');
+    }
+</script>
+
+</body>
+</html>
